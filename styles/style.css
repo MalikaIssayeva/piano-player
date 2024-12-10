@@ -1,0 +1,42 @@
+
+.body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.piano {
+    display: flex;
+    position: relative;
+}
+
+.key {
+    border: 1px solid black;
+    cursor: pointer;
+    position: relative;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;               
+    justify-content: center;     
+    align-items: flex-end;        
+    text-align: center;
+}
+
+.key.white {
+    width: 45px;
+    height: 120px;
+    background-color: #fff;
+    position: relative;
+    z-index: 1;
+}
+
+.key.black {
+    width: 25px;
+    height: 90px;
+    background-color: #000;
+    color: #fff;
+    z-index: 2;
+    margin: 0 -20px 0 -20px;
+    text-align: right;
+}
+
