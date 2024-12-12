@@ -86,23 +86,26 @@ body {
 
 .piano-container {
     border: 1px solid #000;
-    width: auto;
+    width: auto; 
     max-width: 90%;
+    overflow-x: auto; 
     display: flex;
-    justify-content: center;
-    align-items: center;
+    justify-content: left;
+    align-items: left;
     background-color: #161616;
     border-radius: 10px;
     padding: 20px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.651);
+    box-sizing: border-box;
 }
 
 .piano {
     display: flex;
-    justify-content: center;
-    flex-wrap: nowrap;
+    justify-content: flex-start; 
+    flex-wrap: nowrap; 
     margin: 0;
     padding: 0;
+    width: fit-content; 
 }
 
 .key {
@@ -122,10 +125,12 @@ body {
     font-weight: bold;  
 }
 
+
 .key.white {
     width: 80px;
     height: 200px;
     background-color: #fff;
+    margin: 0;
     z-index: 1;
 }
 
@@ -135,11 +140,85 @@ body {
     background-color: #000;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
     color: #fff;
-    z-index: 2;
     margin: 0 -22px;
+    z-index: 2;
 }
 
 .key:hover {
     opacity: 0.8;
     transition: opacity 0.2s;
+}
+
+/* for mobiles (≤ 540px) */
+@media screen and (max-width: 540px) {
+    .piano-container {
+        padding: 10px;
+    }
+
+    .key.white {
+        width: 50px;
+        height: 150px;
+    }
+
+    .key.black {
+        width: 30px;
+        height: 100px;
+        margin: 0 -16px;
+    }
+}
+
+/* for tablets (541px - 1024px) */
+@media screen and (min-width: 541px) and (max-width: 1024px) {
+    .piano-container {
+        padding: 15px;
+    }
+
+    .key.white {
+        width: 70px;
+        height: 180px;
+    }
+
+    .key.black {
+        width: 35px;
+        height: 120px;
+        margin: 0 -18px;
+    }
+
+    .btn {
+        font-size: 15px;
+        padding: 9px 18px;
+    }
+
+    .button-container {
+        gap: 15px;
+        padding-top: 30px;
+    }
+}
+
+/* for desktops (≥ 1025px) */
+@media screen and (min-width: 1025px) {
+    .piano-container {
+        padding: 20px;
+    }
+
+    .key.white {
+        width: 80px;
+        height: 200px;
+    }
+
+    .key.black {
+        width: 40px;
+        height: 130px;
+        margin: 0 -22px;
+    }
+
+    .btn {
+        font-size: 16px;
+        padding: 10px 20px;
+    }
+
+    .button-container {
+        gap: 20px;
+        padding-top: 40px;
+    }
 }
