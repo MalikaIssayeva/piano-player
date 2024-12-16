@@ -8,19 +8,22 @@ document.addEventListener("DOMContentLoaded", () => {
     let startTime = null;
     let recordedNotes = [];
 
-    const noteAudio = {}; // Preload audio
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const noteAudio = {}; 
+
     pianoKeys.forEach(key => {
         const note = key.dataset.note;
         const audio = new Audio(`sounds/${note}.mp3`);
+        audio.load(); 
         noteAudio[note] = audio;
 
         key.addEventListener("mousedown", () => {
             playNote(note, key);
-            key.classList.add("active"); // Добавляем класс для анимации при нажатии мышью
+            key.classList.add("active"); 
         });
 
         key.addEventListener("mouseup", () => {
-            key.classList.remove("active"); // Убираем класс при отпускании мыши
+            key.classList.remove("active");
         });
     });
 
@@ -28,22 +31,25 @@ document.addEventListener("DOMContentLoaded", () => {
         const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
         if (keyElement) {
             playNote(keyElement.dataset.note, keyElement);
-            keyElement.classList.add("active"); // Добавляем класс для анимации при нажатии клавиатурой
+            keyElement.classList.add("active"); 
         }
     });
 
     document.addEventListener("keyup", (e) => {
         const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
         if (keyElement) {
-            keyElement.classList.remove("active"); // Убираем класс при отпускании клавиши
+            keyElement.classList.remove("active");
         }
     });
 
     function playNote(note, keyElement) {
         const audio = noteAudio[note];
         if (audio) {
-            audio.currentTime = 0;
-            audio.play();
+            const source = audioContext.createBufferSource();
+            const audioElement = new Audio(`sounds/${note}.mp3`);
+            audioElement.play();
+            source.connect(audioContext.destination);
+            source.start(0);
         }
 
         if (isRecording) {
