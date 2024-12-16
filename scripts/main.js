@@ -4,40 +4,47 @@ document.addEventListener("DOMContentLoaded", () => {
     const startRecordButton = document.querySelector(".btn-startrecord");
     const stopRecordButton = document.querySelector(".btn-stoprecord");
     const downloadRecordButton = document.querySelector(".btn-downloadrecord");
-    const interactiveModeButton = document.getElementById("interactiveMode");
     let isRecording = false;
     let startTime = null;
     let recordedNotes = [];
 
-    const keyToNoteMap = {
-        "q": "C3", "2": "C#3", "w": "D3", "3": "D#3", "e": "E3",
-        "r": "F3", "5": "F#3", "t": "G3", "6": "G#3", "y": "A3",
-        "7": "A#3", "u": "B3", "i": "C4", "9": "C#4", "o": "D4",
-        "0": "D#4", "p": "E4", "z": "F4", "s": "F#4", "x": "G4",
-        "d": "G#4", "c": "A4", "f": "A#4", "v": "B4"
-    };
-
+    const noteAudio = {}; // Preload audio
     pianoKeys.forEach(key => {
         const note = key.dataset.note;
-        key.addEventListener("mousedown", () => playNote(note, key));
+        const audio = new Audio(`sounds/${note}.mp3`);
+        noteAudio[note] = audio;
+
+        key.addEventListener("mousedown", () => {
+            playNote(note, key);
+            key.classList.add("active"); // Добавляем класс для анимации при нажатии мышью
+        });
+
+        key.addEventListener("mouseup", () => {
+            key.classList.remove("active"); // Убираем класс при отпускании мыши
+        });
     });
 
     document.addEventListener("keydown", (e) => {
-        const note = keyToNoteMap[e.key.toLowerCase()];
-        console.log("Key pressed:", e.key, "Mapped note:", note); 
-        if (note) {
-            const keyElement = Array.from(pianoKeys).find(k => k.dataset.note === note);
-            if (keyElement) playNote(note, keyElement);
+        const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
+        if (keyElement) {
+            playNote(keyElement.dataset.note, keyElement);
+            keyElement.classList.add("active"); // Добавляем класс для анимации при нажатии клавиатурой
+        }
+    });
+
+    document.addEventListener("keyup", (e) => {
+        const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
+        if (keyElement) {
+            keyElement.classList.remove("active"); // Убираем класс при отпускании клавиши
         }
     });
 
     function playNote(note, keyElement) {
-        const audio = new Audio(`sounds/${note}.mp3`);
-        audio.currentTime = 0;
-        audio.play().catch(err => console.error(`Error playing ${note}:`, err));
-
-        keyElement.classList.add("active");
-        setTimeout(() => keyElement.classList.remove("active"), 150);
+        const audio = noteAudio[note];
+        if (audio) {
+            audio.currentTime = 0;
+            audio.play();
+        }
 
         if (isRecording) {
             const currentTime = Date.now();
@@ -80,11 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
         link.click();
     });
 
-    interactiveModeButton.addEventListener("click", () => {
-        if (recordControls.style.display === "flex") {
-            recordControls.style.display = "none";
-        } else {
-            recordControls.style.display = "flex";
-        }
+    document.getElementById("interactiveMode").addEventListener("click", () => {
+        recordControls.style.display = recordControls.style.display === "none" ? "flex" : "none";
     });
 });

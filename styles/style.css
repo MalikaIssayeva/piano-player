@@ -149,6 +149,13 @@ body {
     transition: opacity 0.2s;
 }
 
+.key.active {
+    transform: scale(0.95); 
+    background-color: #aaa; 
+    transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+
 /* for mobiles (≤ 540px) */
 @media screen and (max-width: 540px) {
     .piano-container {
