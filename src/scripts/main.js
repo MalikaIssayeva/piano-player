@@ -21,7 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let recordedNotes = [];
     let savedRecording = null;
     let playbackSpeed = 1;
-    let currentPlayback = null; 
+    let currentPlayback = null;
+    const noteAudio = {};
 
     interactiveModeButton.addEventListener("click", () => {
         recordControls.style.display = "flex";
@@ -33,15 +34,17 @@ document.addEventListener("DOMContentLoaded", () => {
         recordControls.style.display = "none";
     });
 
-    const noteAudio = {};
+    function getNormalizedNoteName(note) {
+        return note.replace('#', 'sharp');
+    }
 
     pianoKeys.forEach(key => {
         const note = key.dataset.note;
-        const normalizedNote = note.replace('#', 'sharp');
+        const normalizedNote = getNormalizedNoteName(note);
         const audio = new Audio(`sounds/${normalizedNote}.mp3`);
         
-        audio.addEventListener('error', () => {
-            displayError(`Error loading sound for ${normalizedNote}`);
+        audio.addEventListener('error', (e) => {
+            console.error(`Error loading sound for ${normalizedNote}:`, e);
         });
 
         audio.load();
@@ -61,13 +64,30 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    function playNote(note) {
+    document.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+
+        const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
+        if (keyElement && !keyElement.classList.contains("active")) {
+            playNote(keyElement.dataset.note, keyElement);
+            keyElement.classList.add("active");
+        }
+    });
+
+    document.addEventListener("keyup", (e) => {
+        const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
+        if (keyElement) {
+            keyElement.classList.remove("active");
+        }
+    });
+
+    function playNote(note, keyElement) {
         const audio = noteAudio[note];
         
         if (audio) {
             audio.currentTime = 0;
             audio.play().catch(error => {
-                displayError("Error playing sound:", error);
+                console.error("Error playing sound:", error);
             });
         }
 
@@ -88,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (audio) {
             const newAudio = new Audio(audio.src);
             newAudio.play().catch(error => {
-                displayError("Error playing sound:", error);
+                console.error("Error playing sound:", error);
             });
         }
     }
@@ -97,12 +117,12 @@ document.addEventListener("DOMContentLoaded", () => {
         isRecording = true;
         startTime = null;
         recordedNotes = [];
-        displayError("Recording started");
+        alert("Recording started");
     });
 
     stopRecordButton.addEventListener("click", () => {
         isRecording = false;
-        displayError("Recording stopped");
+        alert("Recording stopped");
     });
 
     downloadRecordButton.addEventListener("click", () => {
@@ -130,9 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
             reader.onload = (e) => {
                 try {
                     savedRecording = JSON.parse(e.target.result);
-                    displayError("Recording loaded successfully");
+                    alert("Recording loaded successfully!");
                 } catch (error) {
-                    displayError("Error loading file");
+                    console.error("Error parsing file:", error);
+                    alert("Error loading file!");
                 }
             };
             reader.readAsText(file);
@@ -146,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     playButton.addEventListener("click", () => {
         if (!savedRecording || !savedRecording.notes || savedRecording.notes.length === 0) {
-            displayError("No recording loaded!");
+            alert("No recording loaded!");
             return;
         }
 
