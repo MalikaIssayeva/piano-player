@@ -1,20 +1,28 @@
 document.addEventListener("DOMContentLoaded", () => {
     const pianoKeys = document.querySelectorAll(".key");
     const recordControls = document.getElementById("recordControls");
+    const preparedControls = document.getElementById("preparedControls");
+    const interactiveModeButton = document.getElementById("interactiveMode");
+    const preparedModeButton = document.getElementById("preparedMode");
     const startRecordButton = document.querySelector(".btn-startrecord");
     const stopRecordButton = document.querySelector(".btn-stoprecord");
     const downloadRecordButton = document.querySelector(".btn-downloadrecord");
-    const preparedControls = document.getElementById("preparedControls");
-    const playPreparedButton = document.querySelector(".btn-playprepared");
-    const loadRecordingButton = document.querySelector(".btn-loadrecording");
+    const playButton = document.querySelector(".btn-play");
+    const pauseButton = document.querySelector(".btn-pause");
+    const stopButton = document.querySelector(".btn-stop");
+    const loadButton = document.getElementById("loadSong");
+    const speedControl = document.getElementById("speedControl");
+    const speedValue = document.getElementById("speedValue");
+    const progressBar = document.getElementById("progressBar");
 
     let isRecording = false;
+    let isPlaying = false;
     let startTime = null;
     let recordedNotes = [];
     let savedRecording = null;
-
-    const interactiveModeButton = document.getElementById("interactiveMode");
-    const preparedModeButton = document.getElementById("preparedMode");
+    let currentPlayback = null;
+    let playbackSpeed = 1;
+    const noteAudio = {};
 
     interactiveModeButton.addEventListener("click", () => {
         recordControls.style.display = "flex";
@@ -25,8 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
         preparedControls.style.display = "flex";
         recordControls.style.display = "none";
     });
-
-    const noteAudio = {};
 
     function getNormalizedNoteName(note) {
         return note.replace('#', 'sharp');
@@ -52,14 +58,20 @@ document.addEventListener("DOMContentLoaded", () => {
         key.addEventListener("mouseup", () => {
             key.classList.remove("active");
         });
+
+        key.addEventListener("mouseleave", () => {
+            key.classList.remove("active");
+        });
     });
 
     document.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+        
         const keyElement = Array.from(pianoKeys).find(k => 
             k.dataset.key === e.key.toLowerCase()
         );
         
-        if (keyElement) {
+        if (keyElement && !keyElement.classList.contains("active")) {
             playNote(keyElement.dataset.note, keyElement);
             keyElement.classList.add("active");
         }
@@ -83,133 +95,6 @@ document.addEventListener("DOMContentLoaded", () => {
             audio.play().catch(error => {
                 console.error("Error playing sound:", error);
             });
-        } else {
-            console.warn(`Sound for note ${note} not found`);
-        }
-
-        if (isRecording) {
-            const currentTime = Date.now();
-            const start = startTime || currentTime;
-            startTime = start;
-            
-            recordedNotes.push({
-                key: note,
-                startTime: currentTime - start,
-            });
-        }
-    }
-
-    startRecordButton.addEventListener("click", () => {
-        isRecording = true;
-        startTime = null;
-        recordedNotes = [];
-        alert("Recording started");
-    });
-
-    stopRecordButton.addEventListener("click", () => {
-        isRecording = false;
-        const endTime = Date.now() - startTime;
-        recordedNotes = recordedNotes.map(note => ({
-            ...note,
-            duration: endTime - note.startTime,
-        }));
-        alert("Recording stopped");
-    });
-
-    downloadRecordButton.addEventListener("click", () => {
-        const song = {
-            name: "My Song",
-            duration: recordedNotes[recordedNotes.length - 1]?.startTime || 0,
-            notes: recordedNotes,
-        };
-        
-        savedRecording = song;
-
-        const blob = new Blob([JSON.stringify(song, null, 2)], { 
-            type: "application/json" 
-        });
-        
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "recording.json";
-        link.click();
-    });
-
-    loadRecordingButton.addEventListener("click", () => {
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = ".json";
-        input.addEventListener("change", (event) => {
-            const file = event.target.files[0];
-            const reader = new FileReader();
-            reader.onload = () => {
-                const data = JSON.parse(reader.result);
-                savedRecording = data;
-                alert("Recording loaded!");
-            };
-            reader.readAsText(file);
-        });
-        input.click();
-    });
-
-    playPreparedButton.addEventListener("click", () => {
-        if (!savedRecording || savedRecording.notes.length === 0) {
-            alert("Нет записи для воспроизведения.");
-            return;
-        }
-
-        // Отключаем кнопку во время воспроизведения
-        playPreparedButton.disabled = true;
-
-        // Сортируем ноты по времени начала для надежности
-        const sortedNotes = [...savedRecording.notes].sort((a, b) => a.startTime - b.startTime);
-        
-        // Запускаем воспроизведение каждой ноты с учетом ее startTime
-        sortedNotes.forEach((note) => {
-            setTimeout(() => {
-                // Воспроизводим звук
-                playNoteFromRecording(note.key);
-                
-                // Добавляем визуальный эффект нажатия клавиши
-                const keyElement = Array.from(pianoKeys).find(k => k.dataset.note === note.key);
-                if (keyElement) {
-                    keyElement.classList.add("active");
-                    setTimeout(() => {
-                        keyElement.classList.remove("active");
-                    }, 150); // Длительность подсветки клавиши
-                }
-            }, note.startTime);
-        });
-
-        // Включаем кнопку после окончания воспроизведения всех нот
-        const lastNote = sortedNotes[sortedNotes.length - 1];
-        setTimeout(() => {
-            playPreparedButton.disabled = false;
-        }, lastNote.startTime + 200); // Добавляем небольшой запас времени
-    });
-
-    function playNoteFromRecording(note) {
-        const audio = noteAudio[note];
-        if (audio) {
-            // Создаем новый экземпляр аудио для каждого воспроизведения
-            const newAudio = new Audio(audio.src);
-            newAudio.play().catch(error => {
-                console.error("Error playing sound:", error);
-            });
-        } else {
-            console.warn(`Sound for note ${note} not found`);
-        }
-    }
-
-    // Изменяем функцию записи, чтобы сохранять только необходимые данные
-    function playNote(note, keyElement) {
-        const audio = noteAudio[note];
-        
-        if (audio) {
-            audio.currentTime = 0;
-            audio.play().catch(error => {
-                console.error("Error playing sound:", error);
-            });
         }
 
         if (isRecording) {
@@ -224,13 +109,28 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Изменяем функцию остановки записи, убираем лишние данные
+    function playNoteFromRecording(note) {
+        const audio = noteAudio[note];
+        if (audio) {
+            const newAudio = new Audio(audio.src);
+            newAudio.play().catch(error => {
+                console.error("Error playing sound:", error);
+            });
+        }
+    }
+
+    startRecordButton.addEventListener("click", () => {
+        isRecording = true;
+        startTime = null;
+        recordedNotes = [];
+        alert("Recording started");
+    });
+
     stopRecordButton.addEventListener("click", () => {
         isRecording = false;
         alert("Recording stopped");
     });
 
-    // Изменяем формат сохраняемых данных
     downloadRecordButton.addEventListener("click", () => {
         const song = {
             name: "My Song",
@@ -247,5 +147,96 @@ document.addEventListener("DOMContentLoaded", () => {
         link.href = URL.createObjectURL(blob);
         link.download = "recording.json";
         link.click();
+    });
+
+    loadButton.addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    savedRecording = JSON.parse(e.target.result);
+                    alert("Recording loaded successfully!");
+                } catch (error) {
+                    console.error("Error parsing file:", error);
+                    alert("Error loading file!");
+                }
+            };
+            reader.readAsText(file);
+        }
+    });
+
+    speedControl.addEventListener("input", (e) => {
+        playbackSpeed = parseFloat(e.target.value);
+        speedValue.textContent = `${playbackSpeed}x`;
+    });
+
+    playButton.addEventListener("click", () => {
+        if (!savedRecording || !savedRecording.notes || savedRecording.notes.length === 0) {
+            alert("No recording loaded!");
+            return;
+        }
+
+        if (!isPlaying) {
+            isPlaying = true;
+            playButton.disabled = true;
+            
+            const sortedNotes = [...savedRecording.notes].sort((a, b) => a.startTime - b.startTime);
+            const totalDuration = sortedNotes[sortedNotes.length - 1].startTime;
+            
+            let startTime = Date.now();
+            const updateProgress = () => {
+                if (isPlaying) {
+                    const elapsed = (Date.now() - startTime) * playbackSpeed;
+                    const progress = (elapsed / totalDuration) * 100;
+                    progressBar.value = Math.min(progress, 100);
+                    
+                    if (progress < 100) {
+                        requestAnimationFrame(updateProgress);
+                    }
+                }
+            };
+            updateProgress();
+
+            sortedNotes.forEach((note) => {
+                const timeout = setTimeout(() => {
+                    if (isPlaying) {
+                        playNoteFromRecording(note.key);
+                        const keyElement = Array.from(pianoKeys).find(k => k.dataset.note === note.key);
+                        if (keyElement) {
+                            keyElement.classList.add("active");
+                            setTimeout(() => {
+                                keyElement.classList.remove("active");
+                            }, 150);
+                        }
+                    }
+                }, note.startTime / playbackSpeed);
+                
+                currentPlayback = timeout;
+            });
+
+            setTimeout(() => {
+                isPlaying = false;
+                playButton.disabled = false;
+                progressBar.value = 100;
+            }, totalDuration / playbackSpeed);
+        }
+    });
+
+    pauseButton.addEventListener("click", () => {
+        isPlaying = false;
+        if (currentPlayback) {
+            clearTimeout(currentPlayback);
+        }
+        playButton.disabled = false;
+    });
+
+    stopButton.addEventListener("click", () => {
+        isPlaying = false;
+        if (currentPlayback) {
+            clearTimeout(currentPlayback);
+        }
+        playButton.disabled = false;
+        progressBar.value = 0;
     });
 });
