@@ -1,0 +1,372 @@
+
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    background-color: rgb(46, 46, 48);
+}
+
+.button-container {
+    display: flex;
+    justify-content: center; 
+    gap: 20px; 
+    margin-bottom: 20px; 
+    padding-top: 40px;
+    padding-bottom: 20px;
+}
+
+.button-container2 {
+    display: none;
+    justify-content: center; 
+    gap: 20px; 
+    margin-bottom: 40px; 
+    padding-bottom: 40px;
+}
+
+.button-container3 {
+    display: none;
+    justify-content: center; 
+    gap: 20px; 
+    margin-bottom: 40px; 
+    padding-bottom: 40px;
+}
+
+.btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-family: 'Courier New', Courier, monospace;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-interactive {
+    background-color: #6d6d6e;
+    color: white;
+}
+
+.btn-interactive:hover {
+    background-color: #0056b3;
+}
+
+.btn-prepared {
+    background-color: #6d6d6e;
+    color: white;
+}
+
+.btn-prepared:hover {
+    background-color: #0056b3;
+}
+
+.btn-startrecord {
+    background-color: #6d6d6e;
+    color: #fff;
+}
+
+.btn-startrecord:hover {
+    background-color: #1e7e34;
+}
+
+.btn-stoprecord {
+    background-color: #6d6d6e;
+    color: #fff;
+}
+
+.btn-stoprecord:hover {
+    background-color: #1e7e34;
+}
+
+.btn-downloadrecord {
+    background-color: #6d6d6e;
+    color: #fff;
+}
+
+.btn-downloadrecord:hover {
+    background-color: #1e7e34;
+}
+
+.btn-play {
+    background-color: #6d6d6e;
+    color: #fff;
+}
+
+.btn-play:hover {
+    background-color: #1e7e34;
+}
+
+.btn-pause {
+    background-color: #6d6d6e;
+    color: #fff;
+}
+
+.btn-pause:hover {
+    background-color: #1e7e34;
+}
+
+.btn-stop {
+    background-color: #6d6d6e;
+    color: #fff;
+}
+
+.btn-stop:hover {
+    background-color: #1e7e34;
+}
+
+.btn:active {
+    transform: scale(0.95);
+}
+
+.btn-load {
+    background-color: #6d6d6e;
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-load:hover {
+    background-color: #0056b3;
+}
+
+.btn-load:active {
+    transform: scale(0.95);
+}
+
+.btn-speed {
+    background-color: #6d6d6e;
+    color: white;
+    padding: 10px;
+    width: 150px;
+    border-radius: 4px;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-speed input[type="range"] {
+    width: 100%;
+    background-color: transparent;
+    height: 6px;
+    border-radius: 4px;
+    outline: none;
+    margin-right: 10px;
+}
+
+.btn-speed input[type="range"]::-track {
+    background-color: #888;
+    height: 6px;
+    border-radius: 4px;
+}
+
+.btn-speed input[type="range"]::-thumb {
+    background-color: #6d6d6e;
+    border-radius: 50%;
+    border: 2px solid #4d4d4d;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.btn-speed:hover {
+    background-color: #0056b3;
+}
+
+#speedValue {
+    color: white;
+    font-size: 16px;
+    margin-left: 10px;
+    font-weight: bold;
+}
+
+progress {
+    width: 100%;
+    height: 20px;
+    margin-top: 10px;
+    border-radius: 4px;
+    background-color: #333;
+    border: 1px solid #000;
+}
+
+progress::progress-bar {
+    background-color: #333;
+    border-radius: 4px;
+}
+
+progress::progress-value {
+    background-color: #6d6d6e;
+    border-radius: 4px;
+}
+
+.piano-container {
+    border: 1px solid #000;
+    width: auto; 
+    max-width: 90%;
+    overflow-x: auto; 
+    display: flex;
+    justify-content: left;
+    align-items: left;
+    background-color: #161616;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.651);
+    box-sizing: border-box;
+}
+
+.piano {
+    display: flex;
+    justify-content: flex-start; 
+    flex-wrap: nowrap; 
+    margin: 0;
+    padding: 0;
+    width: fit-content; 
+}
+
+.key {
+    border: 1px solid black;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    cursor: pointer;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;               
+    justify-content: center;     
+    align-items: flex-end;  
+    position: relative;
+    text-align: center;    
+    color: #000;
+    font-weight: bold;  
+}
+
+
+.key.white {
+    width: 80px;
+    height: 200px;
+    background-color: #fff;
+    margin: 0;
+    z-index: 1;
+}
+
+.key.black {
+    width: 40px;
+    height: 130px;
+    background-color: #000;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    margin: 0 -22px;
+    z-index: 2;
+}
+
+.key:hover {
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.key.active {
+    transform: scale(0.95); 
+    background-color: #aaa; 
+    transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+.error-message {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    z-index: 1000;
+    animation: fadeInOut 3s ease-in-out;
+}
+
+@keyframes fadeInOut {
+    0% { opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* for mobiles (≤ 540px) */
+@media screen and (max-width: 540px) {
+    .piano-container {
+        padding: 10px;
+    }
+
+    .key.white {
+        width: 50px;
+        height: 150px;
+    }
+
+    .key.black {
+        width: 30px;
+        height: 100px;
+        margin: 0 -16px;
+    }
+}
+
+/* for tablets (541px - 1024px) */
+@media screen and (min-width: 541px) and (max-width: 1024px) {
+    .piano-container {
+        padding: 15px;
+    }
+
+    .key.white {
+        width: 70px;
+        height: 180px;
+    }
+
+    .key.black {
+        width: 35px;
+        height: 120px;
+        margin: 0 -18px;
+    }
+
+    .btn {
+        font-size: 15px;
+        padding: 9px 18px;
+    }
+
+    .button-container {
+        gap: 15px;
+        padding-top: 30px;
+    }
+}
+
+/* for desktops (≥ 1025px) */
+@media screen and (min-width: 1025px) {
+    .piano-container {
+        padding: 20px;
+    }
+
+    .key.white {
+        width: 80px;
+        height: 200px;
+    }
+
+    .key.black {
+        width: 40px;
+        height: 130px;
+        margin: 0 -22px;
+    }
+
+    .btn {
+        font-size: 16px;
+        padding: 10px 20px;
+    }
+
+    .button-container {
+        gap: 20px;
+        padding-top: 40px;
+    }
+}
