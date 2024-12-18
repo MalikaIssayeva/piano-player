@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let recordedNotes = [];
     let savedRecording = null;
     let playbackSpeed = 1;
-    let currentPlayback = null; // Инициализация переменной currentPlayback
+    let currentPlayback = null; 
 
     interactiveModeButton.addEventListener("click", () => {
         recordControls.style.display = "flex";
@@ -211,7 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
         progressBar.value = 0;
     });
 
-    // Display error messages
     function displayError(message) {
         const errorDiv = document.createElement('div');
         errorDiv.className = 'error-message';
