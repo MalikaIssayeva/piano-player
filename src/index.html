@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+    <title>Piano-Player</title>
+</head>
+<body>
+    <div class="button-container">
+        <button type="button" class="btn btn-interactive" id="interactiveMode">Interactive Mode</button>
+        <button type="button" class="btn btn-prepared" id="preparedMode">Prepared Mode</button>
+    </div>
+    <div class="button-container2" id="recordControls">
+        <button type="button" class="btn btn-startrecord">Start Recording</button>
+        <button type="button" class="btn btn-stoprecord">Stop Recording</button>
+        <button type="button" class="btn btn-downloadrecord">Download Record</button>
+    </div>
+
+    <div class="button-container3" id="preparedControls">
+        <button type="button" class="btn btn-play">Play</button>
+        <button type="button" class="btn btn-pause">Pause</button>
+        <button type="button" class="btn btn-stop">Stop</button>
+        <input type="file" class="btn btn-load" id="loadSong" accept=".json">
+        <div class="speed-container">
+            <input type="range" class="btn btn-speed" id="speedControl" min="0.5" max="2" step="0.1" value="1">
+            <span id="speedValue">1x</span>
+        </div>
+        <progress id="progressBar" value="0" max="100"></progress>
+    </div>
+
+    <div id="songInfo" class="song-info">
+        <div id="currentSong"></div>
+        <div id="upcomingNotes" class="upcoming-notes"></div>
+    </div>
+    
+    <div class="piano-container">
+        <div class="piano">
+            <div class="key white" data-note="C3" data-key="q">q</div>
+            <div class="key black" data-note="C#3" data-key="2">2</div>
+            <div class="key white" data-note="D3" data-key="w">w</div>
+            <div class="key black" data-note="D#3" data-key="3">3</div>
+            <div class="key white" data-note="E3" data-key="e">e</div>
+            <div class="key white" data-note="F3" data-key="r">r</div>
+            <div class="key black" data-note="F#3" data-key="5">5</div>
+            <div class="key white" data-note="G3" data-key="t">t</div>
+            <div class="key black" data-note="G#3" data-key="6">6</div>
+            <div class="key white" data-note="A3" data-key="y">y</div>
+            <div class="key black" data-note="A#3" data-key="7">7</div>
+            <div class="key white" data-note="B3" data-key="u">u</div>
+            <div class="key white" data-note="C4" data-key="i">i</div>
+            <div class="key black" data-note="C#4" data-key="9">9</div>
+            <div class="key white" data-note="D4" data-key="o">o</div>
+            <div class="key black" data-note="D#4" data-key="0">0</div>
+            <div class="key white" data-note="E4" data-key="p">p</div>
+            <div class="key white" data-note="F4" data-key="z">z</div>
+            <div class="key black" data-note="F#4" data-key="s">s</div>
+            <div class="key white" data-note="G4" data-key="x">x</div>
+            <div class="key black" data-note="G#4" data-key="d">d</div>
+            <div class="key white" data-note="A4" data-key="c">c</div>
+            <div class="key black" data-note="A#4" data-key="f">f</div>
+            <div class="key white" data-note="B4" data-key="v">v</div>
+            <div class="key white" data-note="C5" data-key="b">b</div>
+            <div class="key black" data-note="C#5" data-key="h">h</div>
+            <div class="key white" data-note="D5" data-key="n">n</div>
+            <div class="key black" data-note="D#5" data-key="j">j</div>
+            <div class="key white" data-note="E5" data-key="m">m</div>
+        </div>
+    </div>
+    <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+    <!-- Подключение скриптов -->
+    <!-- <script type="module" src="scripts/piano.js"></script>
+    <script type="module" src="scripts/player.js"></script>
+    <script type="module" src="scripts/recorder.js"></script>
+    <script type="module" src="scripts/ui.js"></script>
+    <script type="module" src="scripts/app.js"></script> -->
+    <script src="scripts/main.js"></script>
+</body>
+</html>
