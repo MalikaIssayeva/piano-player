@@ -22,8 +22,10 @@
             <button type="button" class="btn btn-pause">Pause</button>
             <button type="button" class="btn btn-stop">Stop</button>
             <input type="file" class="btn btn-load" id="loadSong" accept=".json">
-            <input type="range" class="btn btn-speed" id="speedControl" min="0.5" max="2" step="0.1" value="1">
-            <span id="speedValue">1x</span>
+            <div class="speed-container">
+                <input type="range" class="btn btn-speed" id="speedControl" min="0.5" max="2" step="0.1" value="1">
+                <span id="speedValue">1x</span>
+            </div>
             <progress id="progressBar" value="0" max="100"></progress>
         </div>
 
@@ -62,4 +64,4 @@
         </div>
         <script src="scripts/main.js"></script>
     </body>
-</html> 
+</html>

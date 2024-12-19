@@ -23,28 +23,45 @@ document.addEventListener("DOMContentLoaded", () => {
     let playbackSpeed = 1;
     let currentPlayback = null;
     const noteAudio = {};
+    let activeNotes = new Map();
 
     interactiveModeButton.addEventListener("click", () => {
-        recordControls.style.display = "flex";
-        preparedControls.style.display = "none";
+        if (recordControls.style.display === "flex") {
+            recordControls.style.display = "none";
+        } else {
+            recordControls.style.display = "flex";
+            preparedControls.style.display = "none";
+        }
     });
 
     preparedModeButton.addEventListener("click", () => {
-        preparedControls.style.display = "flex";
-        recordControls.style.display = "none";
+        if (preparedControls.style.display === "flex") {
+            preparedControls.style.display = "none";
+        } else {
+            preparedControls.style.display = "flex";
+            recordControls.style.display = "none";
+        }
     });
 
     function getNormalizedNoteName(note) {
         return note.replace('#', 'sharp');
     }
 
+    function displayError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message';
+        errorDiv.textContent = message;
+        document.body.appendChild(errorDiv);
+        setTimeout(() => errorDiv.remove(), 3000);
+    }
+
     pianoKeys.forEach(key => {
         const note = key.dataset.note;
         const normalizedNote = getNormalizedNoteName(note);
         const audio = new Audio(`sounds/${normalizedNote}.mp3`);
-        
-        audio.addEventListener('error', (e) => {
-            console.error(`Error loading sound for ${normalizedNote}:`, e);
+
+        audio.addEventListener('error', () => {
+            displayError(`Error loading sound for ${normalizedNote}`);
         });
 
         audio.load();
@@ -56,60 +73,82 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         key.addEventListener("mouseup", () => {
+            stopNote(note, key);
             key.classList.remove("active");
         });
 
         key.addEventListener("mouseleave", () => {
-            key.classList.remove("active");
+            if (key.classList.contains("active")) {
+                stopNote(note, key);
+                key.classList.remove("active");
+            }
         });
     });
 
     document.addEventListener("keydown", (e) => {
         if (e.repeat) return;
-
-        const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
-        if (keyElement && !keyElement.classList.contains("active")) {
-            playNote(keyElement.dataset.note, keyElement);
-            keyElement.classList.add("active");
+        const key = e.key.toLowerCase();
+        const noteElement = Array.from(pianoKeys).find(k => k.dataset.key === key);
+        if (noteElement && !noteElement.classList.contains("active")) {
+            playNote(noteElement.dataset.note);
+            noteElement.classList.add("active");
         }
     });
-
+    
     document.addEventListener("keyup", (e) => {
-        const keyElement = Array.from(pianoKeys).find(k => k.dataset.key === e.key.toLowerCase());
-        if (keyElement) {
-            keyElement.classList.remove("active");
+        const key = e.key.toLowerCase();
+        const noteElement = Array.from(pianoKeys).find(k => k.dataset.key === key);
+        if (noteElement) {
+            stopNote(noteElement.dataset.note);
+            noteElement.classList.remove("active");
         }
     });
+    
 
-    function playNote(note, keyElement) {
+    function playNote(note) {
         const audio = noteAudio[note];
-        
         if (audio) {
             audio.currentTime = 0;
-            audio.play().catch(error => {
-                console.error("Error playing sound:", error);
+            audio.play().catch(() => {
+                displayError("Error playing sound");
             });
         }
-
         if (isRecording) {
             const currentTime = Date.now();
             const start = startTime || currentTime;
             startTime = start;
-            
-            recordedNotes.push({
+            activeNotes.set(note, {
                 key: note,
                 startTime: currentTime - start
             });
         }
     }
+    
 
-    function playNoteFromRecording(note) {
+    function stopNote(note) {
+        if (isRecording && activeNotes.has(note)) {
+            const noteData = activeNotes.get(note);
+            const currentTime = Date.now();
+            noteData.duration = currentTime - (startTime + noteData.startTime);
+            recordedNotes.push(noteData);
+            activeNotes.delete(note);
+        }
+    }
+
+    function playNoteFromRecording(note, duration) {
         const audio = noteAudio[note];
         if (audio) {
             const newAudio = new Audio(audio.src);
-            newAudio.play().catch(error => {
-                console.error("Error playing sound:", error);
+            newAudio.play().catch(() => {
+                displayError("Error playing sound");
             });
+            const keyElement = Array.from(pianoKeys).find(k => k.dataset.note === note);
+            if (keyElement) {
+                keyElement.classList.add("active");
+                setTimeout(() => {
+                    keyElement.classList.remove("active");
+                }, duration);
+            }
         }
     }
 
@@ -117,26 +156,34 @@ document.addEventListener("DOMContentLoaded", () => {
         isRecording = true;
         startTime = null;
         recordedNotes = [];
-        alert("Recording started");
+        activeNotes.clear();
+        displayError("Recording started");
     });
 
     stopRecordButton.addEventListener("click", () => {
         isRecording = false;
-        alert("Recording stopped");
+        activeNotes.clear();
+        displayError("Recording stopped");
     });
 
     downloadRecordButton.addEventListener("click", () => {
+        const lastNote = recordedNotes.reduce((latest, note) => {
+            const noteEnd = note.startTime + (note.duration || 0);
+            return noteEnd > latest ? noteEnd : latest;
+        }, 0);
+
         const song = {
             name: "My Song",
+            duration: lastNote,
             notes: recordedNotes
         };
-        
+
         savedRecording = song;
 
-        const blob = new Blob([JSON.stringify(song, null, 2)], { 
-            type: "application/json" 
+        const blob = new Blob([JSON.stringify(song, null, 2)], {
+            type: "application/json"
         });
-        
+
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = "recording.json";
@@ -150,10 +197,9 @@ document.addEventListener("DOMContentLoaded", () => {
             reader.onload = (e) => {
                 try {
                     savedRecording = JSON.parse(e.target.result);
-                    alert("Recording loaded successfully!");
-                } catch (error) {
-                    console.error("Error parsing file:", error);
-                    alert("Error loading file!");
+                    displayError("Recording loaded successfully!");
+                } catch {
+                    displayError("Error loading file!");
                 }
             };
             reader.readAsText(file);
@@ -167,46 +213,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     playButton.addEventListener("click", () => {
         if (!savedRecording || !savedRecording.notes || savedRecording.notes.length === 0) {
-            alert("No recording loaded!");
+            displayError("No recording loaded!");
             return;
         }
-
         if (!isPlaying) {
             isPlaying = true;
             playButton.disabled = true;
-            
             const sortedNotes = [...savedRecording.notes].sort((a, b) => a.startTime - b.startTime);
-            const totalDuration = sortedNotes[sortedNotes.length - 1].startTime;
-            
-            let startTime = Date.now();
+            const totalDuration = savedRecording.duration || sortedNotes[sortedNotes.length - 1].startTime;
+            let startPlayTime = Date.now();
             const updateProgress = () => {
                 if (isPlaying) {
-                    const elapsed = (Date.now() - startTime) * playbackSpeed;
+                    const elapsed = (Date.now() - startPlayTime) * playbackSpeed;
                     const progress = (elapsed / totalDuration) * 100;
                     progressBar.value = Math.min(progress, 100);
-                    
                     if (progress < 100) {
                         requestAnimationFrame(updateProgress);
                     }
                 }
             };
             updateProgress();
-
             sortedNotes.forEach((note) => {
                 currentPlayback = setTimeout(() => {
                     if (isPlaying) {
-                        playNoteFromRecording(note.key);
-                        const keyElement = Array.from(pianoKeys).find(k => k.dataset.note === note.key);
-                        if (keyElement) {
-                            keyElement.classList.add("active");
-                            setTimeout(() => {
-                                keyElement.classList.remove("active");
-                            }, 150);
-                        }
+                        playNoteFromRecording(note.key, note.duration / playbackSpeed);
                     }
                 }, note.startTime / playbackSpeed);
             });
-
             setTimeout(() => {
                 isPlaying = false;
                 playButton.disabled = false;
@@ -231,12 +264,4 @@ document.addEventListener("DOMContentLoaded", () => {
         playButton.disabled = false;
         progressBar.value = 0;
     });
-
-    function displayError(message) {
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'error-message';
-        errorDiv.textContent = message;
-        document.body.appendChild(errorDiv);
-        setTimeout(() => errorDiv.remove(), 3000);
-    }
 });

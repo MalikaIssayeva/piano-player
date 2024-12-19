@@ -1,13 +1,24 @@
 {
-    "name": "piano-player",
-    "version": "1.0.0",
-    "description": "Interactive Piano Player with Recording Features",
-    "main": "src/scripts/main.js",
-    "scripts": {
-      "lint": "eslint src/**/*.js",
-      "lint:fix": "eslint src/**/*.js --fix"
+  "name": "piano-player",
+  "version": "1.0.0",
+  "scripts": {
+    "lint": "eslint src/**/*.js"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0"
+  },
+  "eslintConfig": {
+    "env": {
+      "browser": true,
+      "es2021": true
     },
-    "devDependencies": {
-      "eslint": "^8.56.0"
+    "extends": "eslint:recommended",
+    "rules": {
+      "semi": "error",
+      "no-console": "error",
+      "no-unused-vars": "error",
+      "no-var": "error",
+      "no-undef": "error"
     }
   }
+}
